@@ -1,4 +1,4 @@
-export type Region = "de" | "fr" | "at" | "it" | "es";
+export type Region = "de" | "fr" | "at" | "it" | "es" | "uk";
 
 interface Crawler {
   delay?: number;
