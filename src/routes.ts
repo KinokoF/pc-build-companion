@@ -276,24 +276,26 @@ export function getRouter(
       );
 
       if (selection.length) {
-        const reqs = selection.map((s) =>
-          s.type === "href"
-            ? {
-                url: s.url,
-                label: "idealo-price",
-                userData: { ...component, idealoName: s.name },
-              }
-            : {
-                url: getIdealoPrgUrl(region),
-                method: "POST",
-                payload: `value=${s.value}`,
-                useExtendedUniqueKey: true,
-                label: "idealo-price",
-                userData: { ...component, idealoName: s.name },
-              },
-        );
+        const hrefReqs = selection
+          .filter((s) => s.type === "href")
+          .map((s) => ({
+            url: s.url,
+            label: "idealo-price",
+            userData: { ...component, idealoName: s.name },
+          }));
+        const formReqs = selection
+          .filter((s) => s.type === "form")
+          .map((s) => ({
+            url: getIdealoPrgUrl(region),
+            method: "POST" as "POST",
+            payload: `value=${s.value}`,
+            useExtendedUniqueKey: true,
+            label: "idealo-price",
+            userData: { ...component, idealoName: s.name },
+          }));
 
-        await addRequests(reqs as any);
+        await addRequests(hrefReqs);
+        await addRequests(formReqs, { forefront: true });
       } else {
         log("No selection :c");
       }
