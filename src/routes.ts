@@ -55,10 +55,6 @@ function getIdealoPrefixUrl(region: Region): string {
   return `${getIdealoBaseUrl(region)}/${IDEALO_PREFIX_PATH[region]}/`;
 }
 
-function getIdealoPrgUrl(region: Region): string {
-  return `${getIdealoBaseUrl(region)}/ipc/prg`;
-}
-
 function existsLocator(locator: Locator): Promise<boolean> {
   return expect
     .poll(() => locator.count())
