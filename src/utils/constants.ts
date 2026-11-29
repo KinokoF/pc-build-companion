@@ -168,12 +168,16 @@ export const IDEALO_PRICE_SUFFIX = {
   uk: "incl. delivery",
 };
 
-export const IDEALO_HREF_RESULTS_SELECTOR =
-  "[data-testid='link'][href^='{IDEALO_PREFIX_URL}']";
-export const IDEALO_FORM_RESULTS_SELECTOR =
-  "[data-testid='form'][action='{IDEALO_PRG_URL}']";
-export const IDEALO_NO_RESULTS_SELECTOR =
-  "[data-testid='empty-result']";
+export const IDEALO_RESULT_ITEMS_SELECTOR = "[data-testid='result-item']";
+export const IDEALO_RESULT_NAME_SELECTOR =
+  "[data-testid='product-summary-title']";
+export const IDEALO_RESULT_URL_SELECTOR = "[data-testid='link']";
+export const IDEALO_RESULT_PRICE_SELECTORS = [
+  "[data-testid='price-info-price']",
+  "[data-testid='detailed-price-info-price'] > span:nth-child(1)",
+  "[data-testid='detailed-price-info-price'] > span:nth-child(2)",
+];
+export const IDEALO_NO_RESULTS_SELECTOR = "[data-testid='empty-result']";
 
 export const IDEALO_PRICE_EXCL_SHIPPING_SELECTOR =
   "a.productOffers-listItemOfferPrice";

@@ -15,13 +15,15 @@ import {
   EN_US_NUMBER_PARSER,
   IDEALO_CATS,
   IDEALO_EMPTY_SELECTOR,
-  IDEALO_FORM_RESULTS_SELECTOR,
-  IDEALO_HREF_RESULTS_SELECTOR,
   IDEALO_NO_RESULTS_SELECTOR,
   IDEALO_PREFIX_PATH,
   IDEALO_PRICE_EXCL_SHIPPING_SELECTOR,
   IDEALO_PRICE_INCL_SHIPPING_SELECTOR,
   IDEALO_PRICE_SUFFIX,
+  IDEALO_RESULT_ITEMS_SELECTOR,
+  IDEALO_RESULT_NAME_SELECTOR,
+  IDEALO_RESULT_PRICE_SELECTORS,
+  IDEALO_RESULT_URL_SELECTOR,
   IDEALO_SUGGEST_LIMIT,
   REGION_DATA,
 } from "./utils/constants.js";
@@ -228,43 +230,40 @@ export function getRouter(
     await addRequests([...ssdReqs, ...hddReqs]);
   });
 
-  router.addHandler("idealo-search", async ({ request, page, addRequests }) => {
+  router.addHandler("idealo-search", async ({ request, page }) => {
     const { label, ...component } = request.userData as NormComponent & {
       label: string;
     };
 
     log(`Scraping Idealo search results for ${component.name}...`);
 
-    const hrefResultsSelector = IDEALO_HREF_RESULTS_SELECTOR.replaceAll(
-      "{IDEALO_PREFIX_URL}",
-      getIdealoPrefixUrl(region),
-    );
-    const formResultsSelector = IDEALO_FORM_RESULTS_SELECTOR.replaceAll(
-      "{IDEALO_PRG_URL}",
-      getIdealoPrgUrl(region),
-    );
-    const hrefResultsLocator = page.locator(hrefResultsSelector);
-    const formResultsLocator = page.locator(formResultsSelector);
+    const resultsLocator = page.locator(IDEALO_RESULT_ITEMS_SELECTOR);
     const noResultsLocator = page.locator(IDEALO_NO_RESULTS_SELECTOR);
 
-    if (
-      (await existsLocator(hrefResultsLocator)) ||
-      (await existsLocator(formResultsLocator))
-    ) {
+    if (await existsLocator(resultsLocator)) {
       const candidates = [];
 
-      for (const elem of await hrefResultsLocator.all()) {
-        const name = await elem.innerText();
-        const url = (await elem.getAttribute("href"))!;
+      for (const elem of await resultsLocator.all()) {
+        const name = (await elem
+          .locator(IDEALO_RESULT_NAME_SELECTOR)
+          .textContent())!;
+        const url = await elem
+          .locator(IDEALO_RESULT_URL_SELECTOR)
+          .getAttribute("href", { timeout: 100 })
+          .catch(() => null);
+        const pricePromises = IDEALO_RESULT_PRICE_SELECTORS.map((s) =>
+          elem
+            .locator(s)
+            .textContent({ timeout: 100 })
+            .catch(() => null),
+        );
+        const priceStrings = await Promise.all(pricePromises);
+        const price = priceStrings
+          .filter((s) => s)
+          .map((s) => currencyParser.parse(s!))
+          .find((n) => !isNaN(n))!;
 
-        candidates.push({ type: "href", name, url });
-      }
-
-      for (const elem of await formResultsLocator.all()) {
-        const name = await elem.innerText();
-        const value = await elem.locator("input[name='value']").inputValue();
-
-        candidates.push({ type: "form", name, value });
+        candidates.push({ name, url, price });
       }
 
       const selection = await selectMatches(
@@ -276,26 +275,14 @@ export function getRouter(
       );
 
       if (selection.length) {
-        const hrefReqs = selection
-          .filter((s) => s.type === "href")
-          .map((s) => ({
-            url: s.url,
-            label: "idealo-price",
-            userData: { ...component, idealoName: s.name },
-          }));
-        const formReqs = selection
-          .filter((s) => s.type === "form")
-          .map((s) => ({
-            url: getIdealoPrgUrl(region),
-            method: "POST" as "POST",
-            payload: `value=${s.value}`,
-            useExtendedUniqueKey: true,
-            label: "idealo-price",
-            userData: { ...component, idealoName: s.name },
-          }));
+        const toAdd = selection.map((s) => ({
+          ...component,
+          idealoName: s.name,
+          idealoUrl: s.url ?? page.url(),
+          idealoPrice: s.price,
+        }));
 
-        await addRequests(hrefReqs);
-        await addRequests(formReqs, { forefront: true });
+        state.products.push(...toAdd);
       } else {
         log("No selection :c");
       }

@@ -63,7 +63,7 @@
   },
   "scraping": {
     "legacySearch": false,
-    "priceIncludingShipping": true
+    "priceIncludingShipping": false
   },
   "out": {
     "dir": "out",

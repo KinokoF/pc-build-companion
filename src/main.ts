@@ -9,6 +9,7 @@ import { printFilter } from "./print-filter.js";
 import { readConfig } from "./read-config.js";
 import { runCrawler } from "./run-crawler.js";
 import { state } from "./state.js";
+import { validateConfig } from "./validate-config.js";
 import { writeFiles } from "./write-files.js";
 
 program
@@ -17,6 +18,8 @@ program
   .parse();
 
 const config = readConfig();
+
+validateConfig(config);
 
 printBanner(config);
 
