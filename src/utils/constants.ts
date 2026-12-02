@@ -5,7 +5,7 @@ import { ObjType } from "../models/state.model.js";
 export const DEFAULT_CONFIG: DefaultConfig = {
   out: {
     dir: "out",
-    filename: "{TYPE}s-{REGION}-{DATE}",
+    filename: "{TYPE}s_{REGION}_{DATE}",
   },
   cache: {
     memory: "2gb",

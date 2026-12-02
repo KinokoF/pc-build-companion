@@ -227,8 +227,8 @@ export function writeFiles(config: Config, region: Region): void {
         .map((p) => ({ ...p, ratio: getScore(p) / p.idealoPrice }))
         .sort((a, b) => b.ratio - a.ratio);
       const filename = config.out.filename
-        .replaceAll("{TYPE}", type)
-        .replaceAll("{REGION}", region)
+        .replaceAll("{TYPE}", type.toUpperCase())
+        .replaceAll("{REGION}", region.toUpperCase())
         .replaceAll("{TIMESTAMP}", now.getTime().toString())
         .replaceAll("{DATE}", now.toISOString().replaceAll(/:|\./g, "-"));
 
